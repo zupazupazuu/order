@@ -377,12 +377,42 @@
   .confirm-view p{color:var(--stone);font-size:0.86rem;margin-bottom:20px;line-height:1.6;}
   .confirm-view .order-id{font-family:'Fraunces',serif;font-size:0.96rem;margin-bottom:24px;}
 
+  /* ---------- Banner slider (diatur dari Panel Toko) ---------- */
+  .banner-wrap{position:relative;max-width:1440px;margin:0 auto;}
+  .banner-wrap[hidden]{display:none;}
+  .banner-track{
+    display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+    scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  }
+  .banner-track::-webkit-scrollbar{display:none;}
+  .banner-slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:2/1;background:#fff;display:block;overflow:hidden;}
+  .banner-slide img{width:100%;height:100%;object-fit:cover;}
+  .banner-controls{
+    position:absolute;right:24px;bottom:22px;
+    display:flex;align-items:center;gap:6px;
+    background:rgba(252,250,247,0.9);border:1px solid var(--line);border-radius:999px;
+    padding:2px 4px;backdrop-filter:blur(6px);
+  }
+  .banner-nav{width:40px;height:40px;border-radius:50%;color:var(--ink);font-size:1.35rem;line-height:1;display:flex;align-items:center;justify-content:center;}
+  .banner-nav:hover{background:var(--bg-soft);}
+  .banner-count{font-size:0.78rem;letter-spacing:0.12em;color:var(--ink);min-width:52px;text-align:center;font-variant-numeric:tabular-nums;}
+  .banner-progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:transparent;}
+  .banner-progress span{display:block;height:100%;width:0;background:var(--ink);opacity:0.55;}
+  .banner-progress span.run{width:100%;transition:width linear;}
+  .inline-banner{display:block;aspect-ratio:2/1;overflow:hidden;background:#fff;}
+  .inline-banner img{width:100%;height:100%;object-fit:cover;}
+  .banner-wrap.single .banner-controls,.banner-wrap.single .banner-progress{display:none;}
+
   @media (max-width:880px){
     .cat-grid{grid-template-columns:1fr;}
     .prod-grid{grid-template-columns:repeat(3,1fr);}
     .search-wrap{width:140px;}
   }
   @media (max-width:520px){
+    .banner-controls{position:static;width:max-content;margin:8px auto 0;background:transparent;border-color:transparent;backdrop-filter:none;}
+    .banner-progress{bottom:auto;top:calc(100vw / 2 - 2px);}
+    .banner-nav{width:32px;height:32px;font-size:1.1rem;}
+    .banner-count{min-width:40px;font-size:0.68rem;}
     .prod-grid{grid-template-columns:1fr 1fr;gap:14px;}
     .header-inner{padding:12px 14px;}
     .categories,.products{padding-left:18px;padding-right:18px;}
@@ -418,6 +448,16 @@
     </div>
   </div>
 </header>
+
+<section class="banner-wrap" id="bannerWrap" aria-label="Banner promo" aria-roledescription="carousel" hidden>
+  <div class="banner-track" id="bannerTrack"></div>
+  <div class="banner-controls">
+    <button type="button" class="banner-nav" id="bannerPrev" aria-label="Banner sebelumnya">&lsaquo;</button>
+    <span class="banner-count" id="bannerCount" aria-live="polite">1 / 1</span>
+    <button type="button" class="banner-nav" id="bannerNext" aria-label="Banner berikutnya">&rsaquo;</button>
+  </div>
+  <div class="banner-progress"><span id="bannerProgress"></span></div>
+</section>
 
 <section class="products" id="shop">
   <div class="section-head feature-strip">
@@ -897,7 +937,7 @@ function renderCollectionSections(){
     return;
   }
 
-  container.innerHTML = order.map(col => {
+  container.innerHTML = order.map((col, sectionIndex) => {
     const items = byCollection.get(col);
     const cardsHtml = items.slice(0, SECTION_PREVIEW_LIMIT).map(buildProductCardHtml).join('');
     return `
@@ -910,10 +950,11 @@ function renderCollectionSections(){
         </div>
         <div class="prod-grid">${cardsHtml}</div>
       </div>
-    `;
+    ` + inlineBannerHtml(col, sectionIndex, sectionIndex === order.length - 1);
   }).join('');
 
   wireProductCardButtons(container);
+  container.querySelectorAll('a.inline-banner').forEach(a => a.addEventListener('click', onBannerLinkClick));
 
   container.querySelectorAll('.view-more-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -1448,9 +1489,214 @@ function applyLanguage(lang){
 document.getElementById('langEN').addEventListener('click', () => applyLanguage('en'));
 document.getElementById('langID').addEventListener('click', () => applyLanguage('id'));
 
+// ================================================================
+// BANNER SLIDER
+// Sumber banner: backend (GET /api/banners) yang diisi admin lewat
+// Panel Toko. Format: { data: [ { id, image_url, image_mobile_url?,
+// link_url?, title? } ] } — hanya yang aktif, sudah urut, maks 10.
+// Selama backend belum punya banner, dipakai FALLBACK_BANNERS di bawah
+// (file gambar di folder /banners di repo ini).
+//
+// Link khusus: "#koleksi=Kalung" → filter etalase ke koleksi bernama
+// "Kalung" (kalau koleksinya tidak ada, otomatis mencari kata "kalung").
+// ================================================================
+const MAX_BANNERS = 10;
+const BANNER_INTERVAL_MS = 5000;
+const FALLBACK_BANNERS = [
+  { image_url: 'banners/banner-1.jpg',  link_url: '#shop',               title: 'Pakai, Afirmasi, Action — jelajahi koleksi' },
+  { image_url: 'banners/banner-2.jpg',  link_url: '#koleksi=Kalung',     title: 'Kalung — liontin kristal untuk setiap gaya' },
+  { image_url: 'banners/banner-3.jpg',  link_url: '#koleksi=Gelang',     title: 'Gelang kristal untuk dipakai setiap hari' },
+  { image_url: 'banners/banner-4.jpg',  link_url: '#koleksi=Cincin',     title: 'Cincin — detail kecil yang paling diperhatikan' },
+  { image_url: 'banners/banner-5.jpg',  link_url: '#koleksi=Anting',     title: 'Anting — kilau lembut di setiap gerakan' },
+  { image_url: 'banners/banner-6.jpg',  link_url: '#koleksi=Charm',      title: 'Charm — mix & match, ceritakan dirimu' },
+  { image_url: 'banners/banner-7.jpg',  link_url: '#koleksi=Pelengkap',  title: 'Pelengkap — untuk merawat & menyimpan perhiasanmu' },
+  { image_url: 'banners/banner-8.jpg',  link_url: '',                    title: 'Kenali kristalmu' },
+  { image_url: 'banners/banner-10.jpg', link_url: '',                    title: 'Belanja di website, lebih hemat biaya admin sampai 15%' },
+];
+// Banner SELIPAN: di SETIAP jeda antar section koleksi muncul satu banner,
+// bergiliran dari daftar di bawah (urutan = urutan tampil; kalau koleksinya
+// lebih banyak dari banner, daftar diulang dari awal).
+// Dari backend: banner dengan placement "inline" masuk ke daftar giliran ini;
+// placement "after:<nama koleksi>" memaksa banner itu tampil di bawah koleksi tersebut.
+// Kalau backend tidak punya banner inline, banner slider atas yang dipakai bergiliran.
+const FALLBACK_INLINE_BANNERS = [
+  'banner-10', 'banner-2', 'banner-3', 'banner-4', 'banner-5', 'banner-6', 'banner-7', 'banner-8', 'banner-1'
+];
+let INLINE_BANNERS = [];   // giliran
+let PINNED_BANNERS = [];   // after:<koleksi>
+let BANNERS = [];
+let bannerIndex = 0;
+let bannerTimer = null;
+let bannerPaused = false;
+
+function assetUrl(u){
+  if (!u) return null;
+  if (/^https?:\/\//i.test(u)) return u;
+  return u.startsWith('/') ? API_BASE + u : u; // path relatif = file di repo frontend
+}
+function escAttr(str){
+  return String(str == null ? '' : str)
+    .replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+function safeLink(u){
+  if (!u) return null;
+  const v = String(u).trim();
+  return (/^https?:\/\//i.test(v) || v.startsWith('/') || v.startsWith('#')) ? v : null;
+}
+
+async function loadBanners(){
+  let list = [];
+  try {
+    const res = await fetch(`${API_BASE}/api/banners`);
+    if (res.ok) {
+      const { data } = await res.json();
+      list = (data || []).filter(b => b && b.image_url);
+    }
+  } catch (err) { /* backend belum siap — pakai fallback */ }
+  const placementOf = b => String(b.placement || '').trim().toLowerCase();
+  PINNED_BANNERS = list.filter(b => placementOf(b).startsWith('after:'))
+    .map(b => ({ ...b, after: placementOf(b).slice(6).trim() }));
+  const inline = list.filter(b => placementOf(b) === 'inline');
+  const top = list.filter(b => !placementOf(b).startsWith('after:') && placementOf(b) !== 'inline');
+  BANNERS = (top.length ? top : FALLBACK_BANNERS).slice(0, MAX_BANNERS);
+  if (inline.length) INLINE_BANNERS = inline;
+  else if (list.length) INLINE_BANNERS = BANNERS;
+  else INLINE_BANNERS = FALLBACK_INLINE_BANNERS
+    .map(name => FALLBACK_BANNERS.find(b => b.image_url.endsWith(name + '.jpg'))).filter(Boolean);
+  renderBanners();
+  if (!productsLoading) renderProducts();
+}
+
+function renderBanners(){
+  const wrap = document.getElementById('bannerWrap');
+  const track = document.getElementById('bannerTrack');
+  stopBannerAutoplay();
+
+  if (BANNERS.length === 0) { wrap.hidden = true; track.innerHTML = ''; return; }
+
+  track.innerHTML = BANNERS.map((b, i) => {
+    const alt = escAttr(b.title || `Zupazupazuu banner ${i + 1}`);
+    const desktop = escAttr(assetUrl(b.image_url));
+    const mobile = b.image_mobile_url ? escAttr(assetUrl(b.image_mobile_url)) : null;
+    const attrs = `alt="${alt}" loading="${i === 0 ? 'eager' : 'lazy'}" width="1200" height="600"`;
+    const img = mobile
+      ? `<picture><source media="(max-width:520px)" srcset="${mobile}"><img src="${desktop}" ${attrs}></picture>`
+      : `<img src="${desktop}" ${attrs}>`;
+    const link = safeLink(b.link_url);
+    const label = `aria-roledescription="slide" aria-label="${i + 1} / ${BANNERS.length}"`;
+    return link
+      ? `<a class="banner-slide" href="${escAttr(link)}" ${label}>${img}</a>`
+      : `<div class="banner-slide" ${label}>${img}</div>`;
+  }).join('');
+
+  track.querySelectorAll('a.banner-slide').forEach(a => a.addEventListener('click', onBannerLinkClick));
+
+  wrap.classList.toggle('single', BANNERS.length === 1);
+  wrap.hidden = false;
+  bannerIndex = 0;
+  track.scrollLeft = 0;
+  updateBannerUi();
+  startBannerAutoplay();
+}
+
+// "#koleksi=Nama" → filter etalase; "#shop" → gulir ke produk.
+function onBannerLinkClick(e){
+  const href = e.currentTarget.getAttribute('href') || '';
+  if (!href.startsWith('#')) return;
+  e.preventDefault();
+  const m = href.match(/^#koleksi=(.+)$/i);
+  if (m) {
+    const wanted = decodeURIComponent(m[1]).trim();
+    const match = Array.from(new Set(PRODUCTS.map(p => p.collection).filter(Boolean)))
+      .find(c => c.toLowerCase() === wanted.toLowerCase());
+    const searchEl = document.getElementById('searchInput');
+    const select = document.getElementById('collectionSelect');
+    if (match) {
+      activeCollection = match; searchQuery = ''; searchEl.value = '';
+      if (select) select.value = match;
+    } else {
+      activeCollection = 'all'; searchQuery = wanted.toLowerCase(); searchEl.value = wanted;
+      if (select) select.value = 'all';
+    }
+    currentPage = 1;
+    renderProducts();
+  }
+  document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function inlineBannerHtml(collectionName, sectionIndex, isLastSection){
+  if (isLastSection) return '';
+  const key = String(collectionName || '').trim().toLowerCase();
+  let picks = PINNED_BANNERS.filter(b => b.image_url && b.after === key);
+  if (!picks.length && INLINE_BANNERS.length) picks = [INLINE_BANNERS[sectionIndex % INLINE_BANNERS.length]];
+  return picks.map(b => {
+    const img = `<img src="${escAttr(assetUrl(b.image_url))}" alt="${escAttr(b.title || 'Zupazupazuu banner')}" loading="lazy" width="1200" height="600">`;
+    const link = safeLink(b.link_url);
+    return link
+      ? `<a class="inline-banner" href="${escAttr(link)}">${img}</a>`
+      : `<div class="inline-banner">${img}</div>`;
+  }).join('');
+}
+
+function updateBannerUi(){
+  document.getElementById('bannerCount').textContent = `${bannerIndex + 1} / ${BANNERS.length}`;
+  restartBannerProgress();
+}
+function restartBannerProgress(){
+  const bar = document.getElementById('bannerProgress');
+  bar.classList.remove('run');
+  bar.style.transitionDuration = '0ms';
+  bar.style.width = '0';
+  if (!bannerTimer || bannerPaused) return;
+  void bar.offsetWidth; // reset animasi
+  bar.style.width = '';
+  bar.style.transitionDuration = BANNER_INTERVAL_MS + 'ms';
+  bar.classList.add('run');
+}
+function goToBanner(i){
+  if (BANNERS.length === 0) return;
+  const track = document.getElementById('bannerTrack');
+  bannerIndex = (i + BANNERS.length) % BANNERS.length;
+  track.scrollTo({ left: bannerIndex * track.clientWidth });
+  startBannerAutoplay();
+  updateBannerUi();
+}
+function startBannerAutoplay(){
+  stopBannerAutoplay();
+  if (BANNERS.length < 2) return;
+  if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  bannerTimer = setInterval(() => {
+    if (!bannerPaused && !document.hidden) goToBanner(bannerIndex + 1);
+  }, BANNER_INTERVAL_MS);
+}
+function stopBannerAutoplay(){ if (bannerTimer) { clearInterval(bannerTimer); bannerTimer = null; } }
+
+(function wireBannerControls(){
+  const wrap = document.getElementById('bannerWrap');
+  const track = document.getElementById('bannerTrack');
+  document.getElementById('bannerPrev').addEventListener('click', () => goToBanner(bannerIndex - 1));
+  document.getElementById('bannerNext').addEventListener('click', () => goToBanner(bannerIndex + 1));
+  // Sinkronkan nomor saat pembeli swipe manual di HP.
+  let scrollTick = null;
+  track.addEventListener('scroll', () => {
+    clearTimeout(scrollTick);
+    scrollTick = setTimeout(() => {
+      if (!track.clientWidth) return;
+      const idx = Math.round(track.scrollLeft / track.clientWidth);
+      if (idx !== bannerIndex) { bannerIndex = idx; startBannerAutoplay(); updateBannerUi(); }
+    }, 80);
+  }, { passive: true });
+  const pause = () => { bannerPaused = true; restartBannerProgress(); };
+  const resume = () => { bannerPaused = false; startBannerAutoplay(); restartBannerProgress(); };
+  ['mouseenter','focusin','touchstart'].forEach(ev => wrap.addEventListener(ev, pause, { passive: true }));
+  ['mouseleave','focusout','touchend'].forEach(ev => wrap.addEventListener(ev, resume, { passive: true }));
+  window.addEventListener('resize', () => { if (BANNERS.length) track.scrollLeft = bannerIndex * track.clientWidth; });
+})();
+
 // ---------- Init ----------
 applyLanguage(currentLang);
 loadProducts();
+loadBanners();
 </script>
 
 </body>
