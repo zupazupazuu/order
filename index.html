@@ -527,7 +527,7 @@
 
 <section class="banner-wrap" id="bannerWrap" aria-label="Banner promo" aria-roledescription="carousel" hidden>
   <div class="banner-track" id="bannerTrack"></div>
-  <div class="banner-controls">
+  <div class="banner-controls" hidden style="display:none !important;">
     <button type="button" class="banner-nav" id="bannerPrev" aria-label="Banner sebelumnya">&lsaquo;</button>
     <span class="banner-count" id="bannerCount" aria-live="polite">1 / 1</span>
     <button type="button" class="banner-nav" id="bannerNext" aria-label="Banner berikutnya">&rsaquo;</button>
@@ -1140,26 +1140,39 @@ function wireProductCardButtons(container){
 // dikelompokkan PER KOLEKSI, masing-masing dengan judul + panah "lihat selengkapnya"
 // (seperti referensi shopatvelvet.com). Begitu koleksi tertentu dipilih atau ada
 // pencarian, tampilan beralih ke grid biasa dengan pagination (lihat renderFlatGrid).
-const SECTION_PREVIEW_LIMIT = 12; // jumlah produk per baris etalase (sisanya lewat "lihat selengkapnya")
+const SECTION_PREVIEW_LIMIT = 16; // jumlah produk per baris etalase (sisanya lewat "lihat selengkapnya")
 
 function renderCollectionSections(){
   const container = document.getElementById('collectionSections');
 
+  // Halaman utama: satu baris per KATEGORI dengan urutan tetap
+  //   Kalung → Gelang → Cincin → Anting → Specials (lalu "produk lainnya" kalau ada yang belum berkategori).
+  // Setelah memilih kategori (menu/banner): satu baris per KOLEKSI di dalam kategori itu.
+  const byCategory = activeCategory === 'all';
+  const OTHER = '__other';
   const order = [];
   const byCollection = new Map();
+  const titleOf = (key) => byCategory ? (key === OTHER ? t('tabs.uncategorized') : t('cat.' + key)) : key;
   PRODUCT_GROUPS.filter(inActiveCategory).forEach(p => {
-    const key = p.collection || t('tabs.uncategorized');
+    const key = byCategory
+      ? (CATEGORIES.includes(p.category) ? p.category : OTHER)
+      : (p.collection || t('tabs.uncategorized'));
     if (!byCollection.has(key)) { byCollection.set(key, []); order.push(key); }
     byCollection.get(key).push(p);
   });
 
-  // Urutkan abjad, tapi grup "produk lainnya" (tanpa nama koleksi) selalu ditaruh paling akhir.
-  const uncategorizedLabel = t('tabs.uncategorized');
-  order.sort((a, b) => {
-    if (a === uncategorizedLabel) return 1;
-    if (b === uncategorizedLabel) return -1;
-    return a.localeCompare(b, undefined, { sensitivity: 'base' });
-  });
+  if (byCategory) {
+    const rank = (k) => k === OTHER ? 99 : CATEGORIES.indexOf(k);
+    order.sort((a, b) => rank(a) - rank(b));
+  } else {
+    // Urutkan abjad, tapi grup "produk lainnya" (tanpa nama koleksi) selalu ditaruh paling akhir.
+    const uncategorizedLabel = t('tabs.uncategorized');
+    order.sort((a, b) => {
+      if (a === uncategorizedLabel) return 1;
+      if (b === uncategorizedLabel) return -1;
+      return a.localeCompare(b, undefined, { sensitivity: 'base' });
+    });
+  }
 
   if (order.length === 0) {
     container.innerHTML = `<p style="color:var(--stone);font-size:0.9rem;">${t('filter.noResults')}</p>`;
@@ -1172,10 +1185,10 @@ function renderCollectionSections(){
     return `
       <div class="collection-section">
         <div class="collection-header">
-          <h2>${escapeHtmlText(col)}</h2>
-          <button type="button" class="view-more-btn" data-collection="${escapeHtmlText(col)}">
+          <h2>${escapeHtmlText(titleOf(col))}</h2>
+          ${byCategory && col === OTHER ? '' : `<button type="button" class="view-more-btn" ${byCategory ? `data-category="${col}"` : `data-collection="${escapeHtmlText(col)}"`}>
             ${t('collections.viewMore')}<span class="arrow">&rarr;</span>
-          </button>
+          </button>`}
           <div class="row-nav">
             <button type="button" data-dir="-1" aria-label="Geser ke kiri">&lsaquo;</button>
             <button type="button" data-dir="1" aria-label="Geser ke kanan">&rsaquo;</button>
@@ -1204,6 +1217,7 @@ function renderCollectionSections(){
 
   container.querySelectorAll('.view-more-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (btn.dataset.category) { setCategory(btn.dataset.category, { scroll: true }); return; }
       activeCollection = btn.dataset.collection;
       currentPage = 1;
       const select = document.getElementById('collectionSelect');
