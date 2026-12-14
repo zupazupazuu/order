@@ -129,7 +129,6 @@
   }
   /* ---------- Kenalan dengan brand lain (Diamonds & Pearls) ---------- */
   #brandFamily{max-width:1180px;margin:0 auto;padding:10px 28px 90px;}
-  body.view-guide #brandFamily{display:none;}
   .family-head{text-align:center;margin-bottom:28px;}
   .family-head h2{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(1.5rem,3vw,2.1rem);margin-top:8px;}
   .family-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;}
@@ -148,9 +147,48 @@
   @media (max-width:700px){ #brandFamily{padding:0 18px 70px;} .family-grid{grid-template-columns:1fr;gap:14px;} .family-card{padding:32px 26px;min-height:0;} }
 
   /* ---------- Halaman Pelajari Batu ---------- */
-  #stoneGuide{display:none;max-width:1180px;margin:0 auto;padding:48px 28px 100px;}
-  body.view-guide #stoneGuide{display:block;}
-  body.view-guide #bannerWrap,body.view-guide #shop{display:none !important;}
+  /* Halaman tambahan (Pelajari Batu, Weton, Zodiak): hanya satu yang tampil, toko disembunyikan */
+  .page-view{display:none;max-width:1180px;margin:0 auto;padding:48px 28px 100px;}
+  .page-view.active{display:block;}
+  body.view-page #bannerWrap,body.view-page #shop,body.view-page #brandFamily{display:none !important;}
+  .calc-box{max-width:520px;margin:0 auto 34px;display:flex;flex-direction:column;align-items:center;gap:12px;}
+  .calc-box label{font-size:0.72rem;letter-spacing:0.16em;text-transform:uppercase;color:var(--stone);}
+  .calc-row{display:flex;gap:10px;width:100%;}
+  .calc-row input{flex:1;min-width:0;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:var(--bg);font-family:'Jost',sans-serif;font-size:0.95rem;color:var(--ink);}
+  .calc-row input:focus{outline:none;border-color:var(--quartz-deep);}
+  .calc-row button{padding:12px 24px;border-radius:999px;background:var(--ink);color:var(--bg);font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase;}
+  .calc-row button:hover{background:var(--rose-deep);}
+  .calc-result{max-width:760px;margin:0 auto 36px;text-align:center;}
+  .calc-result .big{font-family:'Fraunces',serif;font-size:clamp(1.8rem,4vw,2.6rem);line-height:1.15;margin:6px 0 10px;}
+  .calc-result .meta{font-size:0.92rem;color:var(--ink-soft);line-height:1.7;}
+  .calc-result .err{color:var(--rose-deep);font-size:0.9rem;}
+  .rec-title{text-align:center;font-family:'Fraunces',serif;font-size:1.2rem;margin:8px 0 18px;}
+  .info-table{width:100%;max-width:860px;margin:40px auto 0;border-collapse:collapse;font-size:0.88rem;}
+  .info-table th,.info-table td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;}
+  .info-table th{font-size:0.7rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--stone);font-weight:500;}
+  .info-wrap{overflow-x:auto;}
+  .zodiac-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;max-width:960px;margin:0 auto 34px;}
+  .zodiac-btn{border:1px solid var(--line);background:var(--bg);padding:14px 6px;display:flex;flex-direction:column;align-items:center;gap:4px;transition:border-color .2s ease, background .2s ease, color .2s ease;}
+  .zodiac-btn .sym{font-size:1.5rem;line-height:1;font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols',serif;font-variant-emoji:text;}
+  .zodiac-btn .nm{font-family:'Fraunces',serif;font-size:0.98rem;}
+  .zodiac-btn .dt{font-size:0.68rem;color:var(--stone);}
+  .zodiac-btn:hover{border-color:var(--quartz-deep);}
+  .zodiac-btn.active{background:var(--ink);border-color:var(--ink);color:var(--bg);}
+  .zodiac-btn.active .dt{color:rgba(252,250,247,0.75);}
+  .lp-grid{grid-template-columns:repeat(12,minmax(0,1fr));max-width:1000px;}
+  .how-steps{max-width:620px;margin:0 auto 14px;padding-left:22px;font-size:0.94rem;line-height:1.75;color:var(--ink-soft);}
+  .how-steps li{margin-bottom:6px;}
+  .how-steps b{color:var(--ink);font-weight:500;}
+  .how-tip{max-width:620px;margin:0 auto 30px;font-size:0.84rem;color:var(--stone);line-height:1.65;}
+  .size-pair{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:10px;}
+  .size-pill{border:1px solid var(--line);padding:12px 20px;min-width:150px;}
+  .size-pill b{display:block;font-family:'Fraunces',serif;font-size:1.5rem;font-weight:400;}
+  .size-pill span{font-size:0.78rem;color:var(--stone);}
+  .info-table tr.hit td{background:var(--bg-soft);font-weight:500;}
+  .lp-grid .zodiac-btn .sym{font-family:'Fraunces',serif;font-size:1.5rem;}
+  .calc-steps{font-size:0.82rem;color:var(--stone);margin-top:6px;}
+  @media (max-width:880px){ .zodiac-grid{grid-template-columns:repeat(4,minmax(0,1fr));} .lp-grid{grid-template-columns:repeat(6,minmax(0,1fr));} }
+  @media (max-width:600px){ .page-view{padding:32px 18px 80px;} .zodiac-grid{grid-template-columns:repeat(3,minmax(0,1fr));} .calc-row{flex-direction:column;} }
   .guide-head{text-align:center;max-width:640px;margin:0 auto 34px;}
   .guide-head h1{font-family:'Fraunces',serif;font-weight:400;font-size:clamp(2rem,4.4vw,3.1rem);line-height:1.1;margin:10px 0 14px;}
   .guide-head p{color:var(--ink-soft);font-size:0.98rem;line-height:1.7;}
@@ -175,7 +213,7 @@
   .stone-link:hover{color:var(--quartz-deep);border-color:var(--quartz-deep);}
   .guide-empty{text-align:center;color:var(--stone);padding:40px 0;}
   @media (max-width:880px){ .stone-grid{grid-template-columns:repeat(2,minmax(0,1fr));} }
-  @media (max-width:600px){ #stoneGuide{padding:32px 18px 80px;} .stone-grid{grid-template-columns:1fr;gap:14px;} }
+  @media (max-width:600px){ .stone-grid{grid-template-columns:1fr;gap:14px;} }
   .feature-strip{
     display:flex;align-items:center;flex-wrap:wrap;
     gap:10px;row-gap:6px;
@@ -644,8 +682,8 @@
   </div>
 </section>
 
-<section id="stoneGuide" aria-labelledby="guideTitle">
-  <button type="button" class="back-link" id="guideBack"><span class="arrow-back">&larr;</span> <span>kembali ke toko</span></button>
+<section id="stoneGuide" class="page-view" aria-labelledby="guideTitle">
+  <button type="button" class="back-link page-back"><span class="arrow-back">&larr;</span> <span>kembali ke toko</span></button>
   <div class="guide-head">
     <div class="eyebrow">Zupazupazuu Crystal Jewelery</div>
     <h1 id="guideTitle">Pelajari Batu</h1>
@@ -660,6 +698,110 @@
     <div class="intent-chips" id="intentChips" role="group" aria-label="Pilih kebutuhan"></div>
   </div>
   <div class="stone-grid" id="stoneGrid"></div>
+</section>
+
+<section id="wetonPage" class="page-view" aria-labelledby="wetonTitle">
+  <button type="button" class="back-link page-back"><span class="arrow-back">&larr;</span> <span>kembali ke toko</span></button>
+  <div class="guide-head">
+    <div class="eyebrow">Zupazupazuu Crystal Jewelery</div>
+    <h1 id="wetonTitle">Kristal Sesuai Weton</h1>
+    <p>Masukkan tanggal lahirmu untuk mengetahui weton (hari + pasaran) dan neptu, lalu lihat kristal yang warnanya selaras dengan pasaranmu.</p>
+    <p class="guide-note">Weton dihitung dari kalender Masehi ke pasaran Jawa. Kalau lahir setelah matahari terbenam, menurut tradisi Jawa weton dihitung ke hari berikutnya. Rekomendasi kristal mengikuti warna pasaran dalam tradisi Jawa, bukan klaim ilmiah.</p>
+  </div>
+  <form class="calc-box" id="wetonForm">
+    <label for="wetonDate">Tanggal lahir</label>
+    <div class="calc-row"><input type="date" id="wetonDate" required min="1900-01-01"><button type="submit">Cek weton</button></div>
+  </form>
+  <div class="calc-result" id="wetonResult" aria-live="polite"></div>
+  <div class="stone-grid" id="wetonStones"></div>
+  <div class="info-wrap"><table class="info-table">
+    <thead><tr><th>Pasaran</th><th>Neptu</th><th>Arah</th><th>Warna</th><th>Kristal</th></tr></thead>
+    <tbody id="pasaranTable"></tbody>
+  </table></div>
+</section>
+
+<section id="zodiakPage" class="page-view" aria-labelledby="zodiakTitle">
+  <button type="button" class="back-link page-back"><span class="arrow-back">&larr;</span> <span>kembali ke toko</span></button>
+  <div class="guide-head">
+    <div class="eyebrow">Zupazupazuu Crystal Jewelery</div>
+    <h1 id="zodiakTitle">Kristal Sesuai Zodiak</h1>
+    <p>Pilih zodiakmu, atau masukkan tanggal lahir, untuk melihat kristal yang cocok dengan karaktermu.</p>
+    <p class="guide-note">Pasangan zodiak dan kristal mengikuti kepercayaan populer, bukan klaim ilmiah. Pilih yang paling kamu suka.</p>
+  </div>
+  <form class="calc-box" id="zodiakForm">
+    <label for="zodiakDate">Tanggal lahir</label>
+    <div class="calc-row"><input type="date" id="zodiakDate" required><button type="submit">Cek zodiak</button></div>
+  </form>
+  <div class="zodiac-grid" id="zodiacGrid" role="group" aria-label="Pilih zodiak"></div>
+  <div class="calc-result" id="zodiakResult" aria-live="polite"></div>
+  <div class="stone-grid" id="zodiakStones"></div>
+</section>
+
+<section id="lifePathPage" class="page-view" aria-labelledby="lifePathTitle">
+  <button type="button" class="back-link page-back"><span class="arrow-back">&larr;</span> <span>kembali ke toko</span></button>
+  <div class="guide-head">
+    <div class="eyebrow">Zupazupazuu Crystal Jewelery</div>
+    <h1 id="lifePathTitle">Kristal Sesuai Life Path</h1>
+    <p>Life path number adalah angka dari tanggal lahirmu dalam numerologi. Masukkan tanggal lahir untuk tahu angkamu, karakternya, dan kristal yang cocok.</p>
+    <p class="guide-note">Cara hitung: jumlahkan digit tanggal, bulan, dan tahun lahir masing-masing sampai satu digit, lalu jumlahkan lagi. Angka 11, 22, dan 33 adalah master number dan tidak dijumlahkan lagi. Numerologi adalah kepercayaan populer, bukan klaim ilmiah.</p>
+  </div>
+  <form class="calc-box" id="lifePathForm">
+    <label for="lifePathDate">Tanggal lahir</label>
+    <div class="calc-row"><input type="date" id="lifePathDate" required><button type="submit">Hitung</button></div>
+  </form>
+  <div class="zodiac-grid lp-grid" id="lifePathGrid" role="group" aria-label="Pilih life path number"></div>
+  <div class="calc-result" id="lifePathResult" aria-live="polite"></div>
+  <div class="stone-grid" id="lifePathStones"></div>
+</section>
+
+<section id="ukurCincinPage" class="page-view" aria-labelledby="ukurCincinTitle">
+  <button type="button" class="back-link page-back"><span class="arrow-back">&larr;</span> <span>kembali ke toko</span></button>
+  <div class="guide-head">
+    <div class="eyebrow">Zupazupazuu Crystal Jewelery</div>
+    <h1 id="ukurCincinTitle">Cara Ukur Cincin</h1>
+    <p>Ukur lingkar jarimu pakai benang atau kertas, masukkan hasilnya, lalu lihat ukuran cincin yang cocok.</p>
+  </div>
+  <ol class="how-steps">
+    <li><b>Siapkan</b> pita ukur kain, atau potongan kertas/benang sekitar 15 cm dan penggaris.</li>
+    <li><b>Lingkarkan</b> di pangkal jari yang mau dipakai cincin. Pas, tidak terlalu kencang.</li>
+    <li><b>Tandai</b> titik pertemuan ujung kertas/benang dengan pulpen.</li>
+    <li><b>Ukur</b> panjangnya dengan penggaris dalam cm, lalu masukkan di bawah.</li>
+  </ol>
+  <p class="how-tip">Tips: ukur sore atau malam hari (jari sedikit lebih besar), dan pastikan cincin tetap bisa lewat buku jari.</p>
+  <form class="calc-box" id="ringForm">
+    <label for="ringInput">Lingkar jari kamu (cm)</label>
+    <div class="calc-row"><input type="text" inputmode="decimal" id="ringInput" placeholder="contoh: 5,8" required><button type="submit">Cek ukuran</button></div>
+  </form>
+  <div class="calc-result" id="ringResult" aria-live="polite"></div>
+  <div class="info-wrap"><table class="info-table">
+    <thead><tr><th>Ukuran (US)</th><th>Lingkar jari</th><th>Diameter dalam</th></tr></thead>
+    <tbody id="ringTable"></tbody>
+  </table></div>
+</section>
+
+<section id="ukurBanglePage" class="page-view" aria-labelledby="ukurBangleTitle">
+  <button type="button" class="back-link page-back"><span class="arrow-back">&larr;</span> <span>kembali ke toko</span></button>
+  <div class="guide-head">
+    <div class="eyebrow">Zupazupazuu Crystal Jewelery</div>
+    <h1 id="ukurBangleTitle">Cara Ukur Bangle</h1>
+    <p>Bangle harus bisa lewat bagian tangan yang paling lebar. Ukur lingkar tanganmu, lalu lihat diameter bangle yang cocok.</p>
+  </div>
+  <ol class="how-steps">
+    <li><b>Rapatkan</b> ibu jari ke kelingking, seperti saat memasukkan tangan ke bangle.</li>
+    <li><b>Lingkarkan</b> pita ukur atau benang di bagian tangan yang paling lebar (buku-buku jari dan pangkal ibu jari).</li>
+    <li><b>Tandai</b> titik pertemuannya, lalu ukur panjangnya dalam cm.</li>
+    <li><b>Masukkan</b> hasilnya di bawah untuk melihat diameter dalam bangle yang disarankan.</li>
+  </ol>
+  <p class="how-tip">Tips: kalau hasilnya di antara dua ukuran, pilih yang lebih besar supaya mudah dipakai dan dilepas. Pakai sabun atau losion untuk membantu memasukkan bangle.</p>
+  <form class="calc-box" id="bangleForm">
+    <label for="bangleInput">Lingkar tangan kamu (cm)</label>
+    <div class="calc-row"><input type="text" inputmode="decimal" id="bangleInput" placeholder="contoh: 18" required><button type="submit">Cek ukuran</button></div>
+  </form>
+  <div class="calc-result" id="bangleResult" aria-live="polite"></div>
+  <div class="info-wrap"><table class="info-table">
+    <thead><tr><th>Lingkar tangan</th><th>Diameter dalam bangle</th></tr></thead>
+    <tbody id="bangleTable"></tbody>
+  </table></div>
 </section>
 
 <footer id="footer">
@@ -1111,7 +1253,7 @@ function renderSideMenu(){
   const body = document.getElementById('sideMenuBody');
   const present = CATEGORIES.filter(c => PRODUCTS.some(p => p.category === c));
   const rows = [`<div class="menu-item"><div class="menu-row">
-      <button type="button" class="menu-link${activeCategory === 'all' && !document.body.classList.contains('view-guide') ? ' active' : ''}" data-cat="all">${t('menu.all')}</button>
+      <button type="button" class="menu-link${activeCategory === 'all' && !inPageView() ? ' active' : ''}" data-cat="all">${t('menu.all')}</button>
     </div></div>`];
   present.forEach(c => {
     const cols = Array.from(new Set(PRODUCTS.filter(p => p.category === c).map(p => p.collection).filter(Boolean)))
@@ -1125,11 +1267,12 @@ function renderSideMenu(){
         `<button type="button" data-cat="${c}" data-col="${escapeHtmlText(col)}">${escapeHtmlText(col)}</button>`).join('')}</div>` : ''}
     </div>`);
   });
-  rows.push(`<div class="menu-item"><div class="menu-row">
-      <button type="button" class="menu-link${document.body.classList.contains('view-guide') ? ' active' : ''}" id="menuGuide">Pelajari Batu</button>
-    </div></div>`);
+  [['pelajari-batu', 'Pelajari Batu'], ['weton', 'Weton'], ['zodiak', 'Zodiak'], ['life-path', 'Life Path'], ['ukur-cincin', 'Cara Ukur Cincin'], ['ukur-bangle', 'Cara Ukur Bangle']].forEach(([k, label]) => rows.push(
+    `<div class="menu-item"><div class="menu-row">
+      <button type="button" class="menu-link${currentPage_ === k ? ' active' : ''}" data-page="${k}">${label}</button>
+    </div></div>`));
   body.innerHTML = rows.join('');
-  document.getElementById('menuGuide').addEventListener('click', () => { closeSideMenu(); showStoneGuide(true); });
+  body.querySelectorAll('[data-page]').forEach(b => b.addEventListener('click', () => { closeSideMenu(); showPage(b.dataset.page); }));
 
   body.querySelectorAll('[data-expand]').forEach(btn => btn.addEventListener('click', () => {
     const item = btn.closest('.menu-item');
@@ -1151,7 +1294,7 @@ function renderSideMenu(){
 }
 
 function setCategory(cat, { scroll = false } = {}){
-  if (document.body.classList.contains('view-guide')) showStoneGuide(false);
+  if (inPageView()) showPage(null);
   activeCategory = (cat === 'all' || CATEGORIES.includes(cat)) ? cat : 'all';
   activeCollection = 'all';
   searchQuery = '';
@@ -1900,7 +2043,7 @@ const fallbackBanner = (n, link, title) => ({ image_url: `banners/wide/banner-${
 const FALLBACK_BANNERS = [
   fallbackBanner(1,  '#shop', 'Pakai, Afirmasi, Action — jelajahi koleksi'),
   fallbackBanner(8,  '#pelajari-batu', 'Kenali kristalmu — pelajari batu'),
-  fallbackBanner(10, '',      'Belanja di website, lebih hemat biaya admin sampai 15%'),
+  fallbackBanner(10, '#keranjang', 'Belanja di website, lebih hemat biaya admin sampai 15% — klaim voucher'),
 ];
 // Banner PENDUKUNG: satu per kategori, tampil tepat di atas baris etalase kategori itu.
 // Dari backend: banner dengan placement "category:<kategori>".
@@ -2003,8 +2146,15 @@ function onBannerLinkClick(e){
 
 function applyHashLink(href, fromClick){
   if (!href || !href.startsWith('#')) return;
-  if (href === '#pelajari-batu') { closeSideMenu(); showStoneGuide(true); return; }
-  if (document.body.classList.contains('view-guide')) showStoneGuide(false);
+  if (PAGES[href.slice(1)]) { closeSideMenu(); showPage(href.slice(1)); return; }
+  // "#keranjang": langsung ke checkout kalau keranjang sudah ada isinya; kalau kosong, buka keranjang.
+  if (href === '#keranjang') {
+    if (!fromClick) { history.replaceState(null, '', location.pathname + location.search); }
+    closeSideMenu();
+    if (cartSubtotal() > 0) openModal(); else openDrawer();
+    return;
+  }
+  if (inPageView()) showPage(null);
   const k = href.match(/^#kategori=(.+)$/i);
   if (k) {
     if (productsLoading) return; // dijalankan lagi setelah produk selesai dimuat
@@ -2225,7 +2375,11 @@ function renderStoneGuide(){
     (!q || `${st.name} ${st.alias} ${st.keywords}`.toLowerCase().includes(q)));
   const grid = document.getElementById('stoneGrid');
   if (!list.length) { grid.innerHTML = `<p class="guide-empty" style="grid-column:1/-1;">Batu yang kamu cari belum ada di panduan ini.</p>`; return; }
-  grid.innerHTML = list.map(st => `
+  grid.innerHTML = list.map(stoneCardHtml).join('');
+  wireStoneLinks(grid);
+}
+function stoneCardHtml(st){
+  return `
     <article class="stone-card">
       <div class="stone-swatch" style="background:radial-gradient(circle at 35% 30%, ${st.color[0]}, ${st.color[1]});" aria-hidden="true"></div>
       <h2>${escapeHtmlText(st.name)}</h2>
@@ -2234,9 +2388,11 @@ function renderStoneGuide(){
       <p class="stone-desc">${escapeHtmlText(st.desc)}</p>
       <div class="stone-meta"><b>Kekerasan (skala Mohs):</b> ${escapeHtmlText(st.mohs)}<br><b>Perawatan:</b> ${escapeHtmlText(st.care)}</div>
       <button type="button" class="stone-link" data-search="${escAttr(st.search)}">lihat produk ${escapeHtmlText(st.name)} &rarr;</button>
-    </article>`).join('');
-  grid.querySelectorAll('.stone-link').forEach(b => b.addEventListener('click', () => {
-    showStoneGuide(false);
+    </article>`;
+}
+function wireStoneLinks(container){
+  container.querySelectorAll('.stone-link').forEach(b => b.addEventListener('click', () => {
+    showPage(null);
     activeCategory = 'all'; activeCollection = 'all';
     renderCategoryTabs(); renderCollectionSelect();
     const main = document.getElementById('searchInput');
@@ -2245,24 +2401,266 @@ function renderStoneGuide(){
     document.getElementById('shop').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }));
 }
-function showStoneGuide(on){
-  document.body.classList.toggle('view-guide', !!on);
-  if (on) {
-    renderStoneGuide();
-    if (location.hash !== '#pelajari-batu') history.replaceState(null, '', '#pelajari-batu');
+// ---------- Halaman tambahan: #pelajari-batu, #weton, #zodiak ----------
+const PAGES = {
+  'pelajari-batu': { id: 'stoneGuide', render: () => renderStoneGuide() },
+  'weton': { id: 'wetonPage', render: () => renderWetonPage() },
+  'zodiak': { id: 'zodiakPage', render: () => renderZodiakPage() },
+  'life-path': { id: 'lifePathPage', render: () => renderLifePathPage() },
+  'ukur-cincin': { id: 'ukurCincinPage', render: () => renderRingTable() },
+  'ukur-bangle': { id: 'ukurBanglePage', render: () => renderBangleTable() },
+};
+let currentPage_ = null;
+function showPage(name){
+  const key = PAGES[name] ? name : null;
+  currentPage_ = key;
+  document.body.classList.toggle('view-page', !!key);
+  Object.entries(PAGES).forEach(([k, pg]) => document.getElementById(pg.id).classList.toggle('active', k === key));
+  if (key) {
+    PAGES[key].render();
+    if (location.hash !== '#' + key) history.replaceState(null, '', '#' + key);
     window.scrollTo({ top: 0 });
-  } else if (location.hash === '#pelajari-batu') {
+  } else if (PAGES[location.hash.slice(1)]) {
     history.replaceState(null, '', location.pathname + location.search);
   }
 }
+function showStoneGuide(on){ showPage(on ? 'pelajari-batu' : null); }
+function inPageView(){ return document.body.classList.contains('view-page'); }
 document.getElementById('guideSearch').addEventListener('input', (e) => { guideQuery = e.target.value; renderStoneGuide(); });
-document.getElementById('guideBack').addEventListener('click', () => { showStoneGuide(false); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+document.querySelectorAll('.page-back').forEach(b => b.addEventListener('click', () => { showPage(null); window.scrollTo({ top: 0, behavior: 'smooth' }); }));
+const stoneByName = (n) => STONES.find(st => st.name === n);
+function renderStoneList(el, names){
+  el.innerHTML = names.map(stoneByName).filter(Boolean).map(stoneCardHtml).join('');
+  wireStoneLinks(el);
+}
+
+// ----- Weton -----
+// Urip (neptu) hari & pasaran; patokan pasaran: 17 Agustus 1945 = Jumat Legi.
+const HARI = [ // indeks = Date.getUTCDay() (0 = Minggu)
+  { n: 'Minggu', u: 5 }, { n: 'Senin', u: 4 }, { n: 'Selasa', u: 3 }, { n: 'Rabu', u: 7 },
+  { n: 'Kamis', u: 8 }, { n: 'Jumat', u: 6 }, { n: 'Sabtu', u: 9 },
+];
+const PASARAN = [
+  { n: 'Legi',   u: 5, arah: 'Timur',   warna: 'Putih',                 stones: ['Clear Quartz', 'Moonstone', 'Mother of Pearl'] },
+  { n: 'Pahing', u: 9, arah: 'Selatan', warna: 'Merah',                 stones: ['Red Agate', 'Garnet', 'Carnelian'] },
+  { n: 'Pon',    u: 7, arah: 'Barat',   warna: 'Kuning',                stones: ['Citrine', 'Tiger Eye'] },
+  { n: 'Wage',   u: 4, arah: 'Utara',   warna: 'Hitam',                 stones: ['Black Tourmaline', 'Labradorite'] },
+  { n: 'Kliwon', u: 8, arah: 'Tengah',  warna: 'Campuran (manca warna)', stones: ['Tourmaline', 'Moonstone', 'Amethyst'] },
+];
+function parseDateInput(v){
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || '');
+  if (!m) return null;
+  const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
+  const d = new Date(t);
+  return (d.getUTCMonth() === +m[2] - 1) ? d : null;
+}
+function hitungWeton(date){
+  const anchor = Date.UTC(1945, 7, 17); // Jumat Legi
+  const days = Math.round((date.getTime() - anchor) / 86400000);
+  const hari = HARI[date.getUTCDay()];
+  const pasaran = PASARAN[((days % 5) + 5) % 5];
+  return { hari, pasaran, neptu: hari.u + pasaran.u };
+}
+function renderWetonPage(){
+  document.getElementById('pasaranTable').innerHTML = PASARAN.map(p =>
+    `<tr><td>${p.n}</td><td>${p.u}</td><td>${p.arah}</td><td>${p.warna}</td><td>${p.stones.join(', ')}</td></tr>`).join('');
+}
+document.getElementById('wetonForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const out = document.getElementById('wetonResult');
+  const d = parseDateInput(document.getElementById('wetonDate').value);
+  if (!d) { out.innerHTML = '<p class="err">Masukkan tanggal lahir yang valid.</p>'; document.getElementById('wetonStones').innerHTML = ''; return; }
+  const w = hitungWeton(d);
+  out.innerHTML = `
+    <div class="eyebrow">Weton kamu</div>
+    <div class="big">${w.hari.n} ${w.pasaran.n}</div>
+    <p class="meta">Neptu ${w.neptu} (${w.hari.n} ${w.hari.u} + ${w.pasaran.n} ${w.pasaran.u}) · Pasaran ${w.pasaran.n}: arah ${w.pasaran.arah.toLowerCase()}, warna ${w.pasaran.warna.toLowerCase()}</p>
+    <h2 class="rec-title">Kristal yang selaras dengan ${w.pasaran.n}</h2>`;
+  renderStoneList(document.getElementById('wetonStones'), w.pasaran.stones);
+});
+
+// ----- Zodiak -----
+const ZODIAK = [ // [bulan, tanggal] mulai (inklusif)
+  { n: 'Capricorn',   s: '♑\uFE0E', from: [12, 22], to: [1, 19],  sifat: 'Tekun · Disiplin · Ambisius',      stones: ['Garnet', 'Black Tourmaline', 'Jade'] },
+  { n: 'Aquarius',    s: '♒\uFE0E', from: [1, 20],  to: [2, 18],  sifat: 'Mandiri · Kreatif · Visioner',     stones: ['Amethyst', 'Aquamarine', 'Labradorite'] },
+  { n: 'Pisces',      s: '♓\uFE0E', from: [2, 19],  to: [3, 20],  sifat: 'Peka · Penyayang · Imajinatif',    stones: ['Aquamarine', 'Amethyst', 'Moonstone'] },
+  { n: 'Aries',       s: '♈\uFE0E', from: [3, 21],  to: [4, 19],  sifat: 'Berani · Semangat · Spontan',      stones: ['Carnelian', 'Red Agate', 'Clear Quartz'] },
+  { n: 'Taurus',      s: '♉\uFE0E', from: [4, 20],  to: [5, 20],  sifat: 'Setia · Sabar · Menikmati hidup',  stones: ['Rose Quartz', 'Green Aventurine', 'Jade'] },
+  { n: 'Gemini',      s: '♊\uFE0E', from: [5, 21],  to: [6, 20],  sifat: 'Ceria · Komunikatif · Serba bisa', stones: ['Citrine', 'Tiger Eye', 'Aquamarine'] },
+  { n: 'Cancer',      s: '♋\uFE0E', from: [6, 21],  to: [7, 22],  sifat: 'Perhatian · Protektif · Hangat',   stones: ['Moonstone', 'Mother of Pearl', 'Rose Quartz'] },
+  { n: 'Leo',         s: '♌\uFE0E', from: [7, 23],  to: [8, 22],  sifat: 'Percaya diri · Murah hati · Hangat', stones: ['Citrine', 'Tiger Eye', 'Carnelian'] },
+  { n: 'Virgo',       s: '♍\uFE0E', from: [8, 23],  to: [9, 22],  sifat: 'Teliti · Rapi · Suka membantu',    stones: ['Peridot', 'Green Aventurine', 'Amethyst'] },
+  { n: 'Libra',       s: '♎\uFE0E', from: [9, 23],  to: [10, 22], sifat: 'Adil · Romantis · Cinta harmoni',  stones: ['Rose Quartz', 'Lapis Lazuli', 'Strawberry Quartz'] },
+  { n: 'Scorpio',     s: '♏\uFE0E', from: [10, 23], to: [11, 21], sifat: 'Intens · Setia · Penuh tekad',     stones: ['Garnet', 'Black Tourmaline', 'Labradorite'] },
+  { n: 'Sagittarius', s: '♐\uFE0E', from: [11, 22], to: [12, 21], sifat: 'Petualang · Optimis · Jujur',      stones: ['Turquoise', 'Lapis Lazuli', 'Amethyst'] },
+];
+const BULAN = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+const fmtTgl = ([m, d]) => `${d} ${BULAN[m - 1]}`;
+function zodiakDari(date){
+  const m = date.getUTCMonth() + 1, d = date.getUTCDate();
+  return ZODIAK.find(z => {
+    const [fm, fd] = z.from, [tm, td] = z.to;
+    if (fm === tm) return m === fm && d >= fd && d <= td;
+    return (m === fm && d >= fd) || (m === tm && d <= td);
+  });
+}
+let activeZodiak = null;
+function renderZodiakPage(){
+  const grid = document.getElementById('zodiacGrid');
+  const order = ['Aries', 'Taurus', 'Gemini', 'Cancer', 'Leo', 'Virgo', 'Libra', 'Scorpio', 'Sagittarius', 'Capricorn', 'Aquarius', 'Pisces'];
+  grid.innerHTML = order.map(n => ZODIAK.find(z => z.n === n)).map(z =>
+    `<button type="button" class="zodiac-btn${activeZodiak === z.n ? ' active' : ''}" data-z="${z.n}" aria-pressed="${activeZodiak === z.n}">
+       <span class="sym" aria-hidden="true">${z.s}</span><span class="nm">${z.n}</span><span class="dt">${fmtTgl(z.from)} – ${fmtTgl(z.to)}</span>
+     </button>`).join('');
+  grid.querySelectorAll('.zodiac-btn').forEach(b => b.addEventListener('click', () => selectZodiak(b.dataset.z)));
+}
+function selectZodiak(name){
+  const z = ZODIAK.find(x => x.n === name);
+  if (!z) return;
+  activeZodiak = z.n;
+  renderZodiakPage();
+  document.getElementById('zodiakResult').innerHTML = `
+    <div class="eyebrow">Zodiak kamu</div>
+    <div class="big"><span style="font-family:'Segoe UI Symbol','Apple Symbols','Noto Sans Symbols',serif;font-variant-emoji:text;">${z.s}</span> ${z.n}</div>
+    <p class="meta">${fmtTgl(z.from)} – ${fmtTgl(z.to)} · ${z.sifat}</p>
+    <h2 class="rec-title">Kristal untuk ${z.n}</h2>`;
+  renderStoneList(document.getElementById('zodiakStones'), z.stones);
+  document.getElementById('zodiakResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+// ----- Life Path (numerologi) -----
+const LIFE_PATH = {
+  1:  { t: 'Sang Pemimpin',      sifat: 'Mandiri · Berani memulai · Ambisius',            stones: ['Carnelian', 'Tiger Eye', 'Citrine'] },
+  2:  { t: 'Sang Pendamai',      sifat: 'Peka · Diplomatis · Setia kawan',                 stones: ['Moonstone', 'Rose Quartz', 'Mother of Pearl'] },
+  3:  { t: 'Sang Kreatif',       sifat: 'Ekspresif · Ceria · Pandai bicara',               stones: ['Citrine', 'Carnelian', 'Aquamarine'] },
+  4:  { t: 'Sang Pembangun',     sifat: 'Disiplin · Bisa diandalkan · Praktis',            stones: ['Black Tourmaline', 'Jade', 'Tiger Eye'] },
+  5:  { t: 'Sang Petualang',     sifat: 'Bebas · Penasaran · Mudah beradaptasi',           stones: ['Turquoise', 'Aquamarine', 'Green Aventurine'] },
+  6:  { t: 'Sang Pengasuh',      sifat: 'Penyayang · Bertanggung jawab · Hangat',          stones: ['Rose Quartz', 'Jade', 'Garnet'] },
+  7:  { t: 'Sang Pencari',       sifat: 'Reflektif · Analitis · Spiritual',                stones: ['Amethyst', 'Labradorite', 'Clear Quartz'] },
+  8:  { t: 'Sang Penggerak',     sifat: 'Visioner · Tegas · Berorientasi hasil',           stones: ['Citrine', 'Green Aventurine', 'Tiger Eye'] },
+  9:  { t: 'Sang Humanis',       sifat: 'Murah hati · Bijak · Peduli sesama',              stones: ['Amethyst', 'Lapis Lazuli', 'Moonstone'] },
+  11: { t: 'Sang Pembawa Cahaya', sifat: 'Master number · Intuitif · Menginspirasi',       stones: ['Moonstone', 'Labradorite', 'Amethyst'] },
+  22: { t: 'Sang Arsitek',       sifat: 'Master number · Mewujudkan mimpi besar',          stones: ['Jade', 'Black Tourmaline', 'Clear Quartz'] },
+  33: { t: 'Sang Guru',          sifat: 'Master number · Welas asih · Membimbing',         stones: ['Rose Quartz', 'Aquamarine', 'Clear Quartz'] },
+};
+const isMaster = (n) => n === 11 || n === 22 || n === 33;
+const digitSum = (n) => String(n).split('').reduce((a, c) => a + Number(c), 0);
+function reduceNum(n){ while (n > 9 && !isMaster(n)) n = digitSum(n); return n; }
+function hitungLifePath(date){
+  const d = date.getUTCDate(), m = date.getUTCMonth() + 1, y = date.getUTCFullYear();
+  const rd = reduceNum(d), rm = reduceNum(m), ry = reduceNum(y);
+  const total = rd + rm + ry;
+  return { number: reduceNum(total), steps: `Tanggal ${d} → ${rd} · Bulan ${m} → ${rm} · Tahun ${y} → ${ry} · ${rd} + ${rm} + ${ry} = ${total}` };
+}
+let activeLifePath = null;
+function renderLifePathPage(){
+  const grid = document.getElementById('lifePathGrid');
+  grid.innerHTML = Object.keys(LIFE_PATH).map(Number).map(n =>
+    `<button type="button" class="zodiac-btn${activeLifePath === n ? ' active' : ''}" data-lp="${n}" aria-pressed="${activeLifePath === n}">
+       <span class="sym">${n}</span><span class="dt">${isMaster(n) ? 'master' : '&nbsp;'}</span>
+     </button>`).join('');
+  grid.querySelectorAll('[data-lp]').forEach(b => b.addEventListener('click', () => selectLifePath(Number(b.dataset.lp))));
+}
+function selectLifePath(n, steps){
+  const lp = LIFE_PATH[n];
+  if (!lp) return;
+  activeLifePath = n;
+  renderLifePathPage();
+  document.getElementById('lifePathResult').innerHTML = `
+    <div class="eyebrow">Life path number kamu</div>
+    <div class="big">${n} · ${lp.t}</div>
+    <p class="meta">${lp.sifat}</p>
+    ${steps ? `<p class="calc-steps">${escapeHtmlText(steps)}</p>` : ''}
+    <h2 class="rec-title">Kristal untuk life path ${n}</h2>`;
+  renderStoneList(document.getElementById('lifePathStones'), lp.stones);
+  document.getElementById('lifePathResult').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+document.getElementById('lifePathForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const d = parseDateInput(document.getElementById('lifePathDate').value);
+  if (!d) { document.getElementById('lifePathResult').innerHTML = '<p class="err">Masukkan tanggal lahir yang valid.</p>'; return; }
+  const r = hitungLifePath(d);
+  selectLifePath(r.number, r.steps);
+});
+
+// ----- Cara ukur cincin & bangle -----
+// Ukuran cincin standar US: diameter dalam (mm) = 11,63 + 0,8128 × ukuran; lingkar = π × diameter.
+const RING_SIZES = [3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
+const ringDia = (sz) => 11.63 + 0.8128 * sz;
+const ringCirc = (sz) => Math.PI * ringDia(sz);
+const fmtNum = (n, d = 1) => n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+function parseCm(v){
+  const n = Number(String(v || '').trim().replace(',', '.'));
+  return Number.isFinite(n) && n > 0 ? n : null;
+}
+function renderRingTable(hit = []){
+  document.getElementById('ringTable').innerHTML = RING_SIZES.map(sz => {
+    const lo = Math.round(ringCirc(sz - 0.5) * 10) / 100, hi = Math.round(ringCirc(sz + 0.5) * 10) / 100;
+    return `<tr class="${hit.includes(sz) ? 'hit' : ''}"><td>Size ${sz}</td><td>${fmtNum(lo, 2)} – ${fmtNum(hi, 2)} cm</td><td>${fmtNum(ringDia(sz))} mm</td></tr>`;
+  }).join('');
+}
+document.getElementById('ringForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const out = document.getElementById('ringResult');
+  const cm = parseCm(document.getElementById('ringInput').value);
+  if (!cm || cm < 4 || cm > 7.5) { out.innerHTML = '<p class="err">Masukkan lingkar jari dalam cm, antara 4 dan 7,5 (contoh: 5,8).</p>'; renderRingTable(); return; }
+  // Seperti cek ukuran pada umumnya: tiap size punya rentang lingkar jari (tabel di bawah).
+  // Hasil = satu size; kalau persis di batas dua size, tampilkan keduanya (ketat / longgar).
+  const c2 = Math.round(cm * 100) / 100; // dibulatkan ke 0,01 cm
+  const range = (sz) => [Math.round(ringCirc(sz - 0.5) * 10) / 100, Math.round(ringCirc(sz + 0.5) * 10) / 100]; // cm, 2 desimal
+  const min = RING_SIZES[0], max = RING_SIZES[RING_SIZES.length - 1];
+  let html;
+  const boundary = RING_SIZES.find(sz => sz < max && Math.abs(range(sz)[1] - c2) < 0.005);
+  if (boundary !== undefined) {
+    html = `<div class="size-pair">
+      <div class="size-pill"><b>Size ${boundary}</b><span>lebih ketat</span></div>
+      <div class="size-pill"><b>Size ${boundary + 1}</b><span>lebih longgar</span></div></div>
+      <p class="meta" style="margin-top:10px;">Lingkar jarimu tepat di batas dua ukuran — pilih sesuai kenyamanan.</p>`;
+    renderRingTable([boundary, boundary + 1]);
+  } else {
+    let sz = RING_SIZES.find(n => c2 >= range(n)[0] && c2 < range(n)[1]);
+    if (sz === undefined) sz = c2 < range(min)[0] ? min : max;
+    const note = (c2 < range(min)[0]) ? '<p class="meta" style="margin-top:10px;">Lebih kecil dari ukuran terkecil kami — Size ' + min + ' akan sedikit longgar.</p>'
+      : (c2 >= range(max)[1]) ? '<p class="meta" style="margin-top:10px;">Lebih besar dari ukuran terbesar kami — hubungi kami untuk ukuran khusus.</p>' : '';
+    html = `<div class="size-pair"><div class="size-pill"><b>Size ${sz}</b><span>diameter dalam ${fmtNum(ringDia(sz))} mm</span></div></div>${note}`;
+    renderRingTable([sz]);
+  }
+  out.innerHTML = `<div class="eyebrow">Rekomendasi ukuran cincin</div><p class="meta">Lingkar jari ${fmtNum(cm, 2)} cm</p>${html}`;
+});
+
+// Bangle: diameter dalam ≈ lingkar tangan (bagian terlebar, ibu jari dirapatkan) ÷ π.
+const BANGLE_HAND = [15, 15.5, 16, 16.5, 17, 17.5, 18, 18.5, 19, 19.5, 20, 20.5, 21];
+function renderBangleTable(hitCm = null){
+  document.getElementById('bangleTable').innerHTML = BANGLE_HAND.map(cm =>
+    `<tr class="${hitCm === cm ? 'hit' : ''}"><td>${fmtNum(cm)} cm</td><td>${Math.round((cm * 10) / Math.PI)} mm</td></tr>`).join('');
+}
+document.getElementById('bangleForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const out = document.getElementById('bangleResult');
+  const cm = parseCm(document.getElementById('bangleInput').value);
+  if (!cm || cm < 12 || cm > 26) { out.innerHTML = '<p class="err">Masukkan lingkar tangan dalam cm, antara 12 dan 26 (contoh: 18).</p>'; renderBangleTable(); return; }
+  const dia = (cm * 10) / Math.PI;
+  const lo = Math.floor(dia), hi = Math.ceil(dia);
+  out.innerHTML = `<div class="eyebrow">Rekomendasi diameter bangle</div>
+    <p class="meta">Lingkar tangan ${fmtNum(cm)} cm → diameter dalam sekitar ${fmtNum(dia)} mm</p>
+    <div class="size-pair">
+      <div class="size-pill"><b>${lo === hi ? lo : hi} mm</b><span>${lo === hi ? 'pas' : 'disarankan (lebih mudah dipakai)'}</span></div>
+      ${lo !== hi ? `<div class="size-pill"><b>${lo} mm</b><span>lebih pas, sedikit susah masuk</span></div>` : ''}
+    </div>`;
+  renderBangleTable(Math.round(cm * 2) / 2);
+});
+
+document.getElementById('zodiakForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const d = parseDateInput(document.getElementById('zodiakDate').value);
+  if (!d) { document.getElementById('zodiakResult').innerHTML = '<p class="err">Masukkan tanggal lahir yang valid.</p>'; return; }
+  selectZodiak(zodiakDari(d).n);
+});
 
 // ---------- Init ----------
 applyLanguage(currentLang);
 loadProducts();
 loadBanners();
-if (location.hash === '#pelajari-batu') showStoneGuide(true);
+if (PAGES[location.hash.slice(1)]) showPage(location.hash.slice(1));
 </script>
 
 </body>
