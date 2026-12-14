@@ -1196,7 +1196,12 @@ function renderCollectionSections(){
         </div>
         <div class="prod-row">${cardsHtml}</div>
       </div>
-    ` + (activeCategory === 'all' ? inlineBannerHtml(col, sectionIndex, sectionIndex === order.length - 1) : '');
+    `;
+  }).map((html, i) => {
+    // Banner pendukung kategori: di halaman utama tepat di atas baris kategorinya;
+    // di halaman satu kategori, sekali di paling atas.
+    if (byCategory) return categoryBannerHtml(order[i]) + html;
+    return (i === 0 ? categoryBannerHtml(activeCategory) : '') + html;
   }).join('');
 
   wireProductCardButtons(container);
@@ -1757,37 +1762,32 @@ document.getElementById('langID').addEventListener('click', () => applyLanguage(
 // BANNER SLIDER
 // Sumber banner: backend (GET /api/banners) yang diisi admin lewat
 // Panel Toko. Format: { data: [ { id, image_url, image_mobile_url?,
-// link_url?, title? } ] } — hanya yang aktif, sudah urut, maks 10.
+// link_url?, title?, placement } ] } — hanya yang aktif, sudah urut.
+// placement 'top' = banner utama (maks 3), 'category:<kategori>' = banner pendukung kategori.
 // Selama backend belum punya banner, dipakai FALLBACK_BANNERS di bawah
 // (file gambar di folder /banners di repo ini).
 //
 // Link khusus: "#kategori=gelang" → etalase kategori; "#koleksi=Kalung" → koleksi tersebut
 // (kalau koleksinya tidak ada, otomatis mencari kata itu).
 // ================================================================
-const MAX_BANNERS = 10;
+const MAX_BANNERS = 3; // banner utama (hero) di paling atas, maksimal 3
 const BANNER_INTERVAL_MS = 5000;
+const fallbackBanner = (n, link, title) => ({ image_url: `banners/wide/banner-${n}.jpg`, image_mobile_url: `banners/banner-${n}.jpg`, link_url: link, title });
 const FALLBACK_BANNERS = [
-  { image_url: 'banners/wide/banner-1.jpg', image_mobile_url: 'banners/banner-1.jpg',  link_url: '#shop',               title: 'Pakai, Afirmasi, Action — jelajahi koleksi' },
-  { image_url: 'banners/wide/banner-2.jpg', image_mobile_url: 'banners/banner-2.jpg',  link_url: '#kategori=kalung',    title: 'Kalung — liontin kristal untuk setiap gaya' },
-  { image_url: 'banners/wide/banner-3.jpg', image_mobile_url: 'banners/banner-3.jpg',  link_url: '#kategori=gelang',    title: 'Gelang kristal untuk dipakai setiap hari' },
-  { image_url: 'banners/wide/banner-4.jpg', image_mobile_url: 'banners/banner-4.jpg',  link_url: '#kategori=cincin',    title: 'Cincin — detail kecil yang paling diperhatikan' },
-  { image_url: 'banners/wide/banner-5.jpg', image_mobile_url: 'banners/banner-5.jpg',  link_url: '#kategori=anting',    title: 'Anting — kilau lembut di setiap gerakan' },
-  { image_url: 'banners/wide/banner-6.jpg', image_mobile_url: 'banners/banner-6.jpg',  link_url: '#koleksi=charm',      title: 'Charm — mix & match, ceritakan dirimu' },
-  { image_url: 'banners/wide/banner-7.jpg', image_mobile_url: 'banners/banner-7.jpg',  link_url: '#kategori=specials',  title: 'Pelengkap — untuk merawat & menyimpan perhiasanmu' },
-  { image_url: 'banners/wide/banner-8.jpg', image_mobile_url: 'banners/banner-8.jpg',  link_url: '',                    title: 'Kenali kristalmu' },
-  { image_url: 'banners/wide/banner-10.jpg', image_mobile_url: 'banners/banner-10.jpg', link_url: '',                    title: 'Belanja di website, lebih hemat biaya admin sampai 15%' },
+  fallbackBanner(1,  '#shop', 'Pakai, Afirmasi, Action — jelajahi koleksi'),
+  fallbackBanner(8,  '',      'Kenali kristalmu'),
+  fallbackBanner(10, '',      'Belanja di website, lebih hemat biaya admin sampai 15%'),
 ];
-// Banner SELIPAN: di SETIAP jeda antar section koleksi muncul satu banner,
-// bergiliran dari daftar di bawah (urutan = urutan tampil). Tiap banner hanya
-// tampil SEKALI: kalau koleksinya lebih banyak dari banner, jeda sisanya tanpa banner.
-// Dari backend: banner dengan placement "inline" masuk ke daftar giliran ini;
-// placement "after:<nama koleksi>" memaksa banner itu tampil di bawah koleksi tersebut.
-// Kalau backend tidak punya banner inline, banner slider atas yang dipakai bergiliran.
-const FALLBACK_INLINE_BANNERS = [
-  'banner-10', 'banner-2', 'banner-3', 'banner-4', 'banner-5', 'banner-6', 'banner-7', 'banner-8', 'banner-1'
-];
-let INLINE_BANNERS = [];   // giliran
-let PINNED_BANNERS = [];   // after:<koleksi>
+// Banner PENDUKUNG: satu per kategori, tampil tepat di atas baris etalase kategori itu.
+// Dari backend: banner dengan placement "category:<kategori>".
+const FALLBACK_CATEGORY_BANNERS = {
+  kalung:   fallbackBanner(2, '#kategori=kalung',   'Kalung — liontin kristal untuk setiap gaya'),
+  gelang:   fallbackBanner(3, '#kategori=gelang',   'Gelang kristal untuk dipakai setiap hari'),
+  cincin:   fallbackBanner(4, '#kategori=cincin',   'Cincin — detail kecil yang paling diperhatikan'),
+  anting:   fallbackBanner(5, '#kategori=anting',   'Anting — kilau lembut di setiap gerakan'),
+  specials: fallbackBanner(7, '#kategori=specials', 'Pelengkap — untuk merawat & menyimpan perhiasanmu'),
+};
+let CATEGORY_BANNERS = {};
 let BANNERS = [];
 let bannerIndex = 0;
 let bannerTimer = null;
@@ -1823,16 +1823,15 @@ async function loadBanners(){
       list = (data || []).filter(b => b && b.image_url);
     }
   } catch (err) { /* backend belum siap — pakai fallback */ }
-  const placementOf = b => String(b.placement || '').trim().toLowerCase();
-  PINNED_BANNERS = list.filter(b => placementOf(b).startsWith('after:'))
-    .map(b => ({ ...b, after: placementOf(b).slice(6).trim() }));
-  const inline = list.filter(b => placementOf(b) === 'inline');
-  const top = list.filter(b => !placementOf(b).startsWith('after:') && placementOf(b) !== 'inline');
+  const placementOf = b => String(b.placement || 'top').trim().toLowerCase();
+  const top = list.filter(b => placementOf(b) === 'top' || !placementOf(b));
+  const perCat = {};
+  list.forEach(b => {
+    const m = placementOf(b).match(/^category:(.+)$/);
+    if (m && CATEGORIES.includes(m[1].trim()) && !perCat[m[1].trim()]) perCat[m[1].trim()] = b;
+  });
   BANNERS = (top.length ? top : FALLBACK_BANNERS).slice(0, MAX_BANNERS);
-  if (inline.length) INLINE_BANNERS = inline;
-  else if (list.length) INLINE_BANNERS = BANNERS;
-  else INLINE_BANNERS = FALLBACK_INLINE_BANNERS
-    .map(name => FALLBACK_BANNERS.find(b => b.image_url.endsWith('/' + name + '.jpg'))).filter(Boolean);
+  CATEGORY_BANNERS = Object.keys(perCat).length ? perCat : FALLBACK_CATEGORY_BANNERS;
   renderBanners();
   if (!productsLoading) renderProducts();
 }
@@ -1913,22 +1912,18 @@ function applyHashLink(href, fromClick){
 }
 window.addEventListener('hashchange', () => applyHashLink(location.hash, false));
 
-function inlineBannerHtml(collectionName, sectionIndex, isLastSection){
-  if (isLastSection) return '';
-  const key = String(collectionName || '').trim().toLowerCase();
-  let picks = PINNED_BANNERS.filter(b => b.image_url && b.after === key);
-  if (!picks.length && sectionIndex < INLINE_BANNERS.length) picks = [INLINE_BANNERS[sectionIndex]];
-  return picks.map(b => {
-    const attrs = `alt="${escAttr(b.title || 'Zupazupazuu banner')}" loading="lazy" width="2600" height="1000"${focusStyle(b)}`;
-    const desktop = escAttr(assetUrl(b.image_url));
-    const img = b.image_mobile_url
-      ? `<picture><source media="(max-width:520px)" srcset="${escAttr(assetUrl(b.image_mobile_url))}"><img src="${desktop}" ${attrs}></picture>`
-      : `<img src="${desktop}" ${attrs}>`;
-    const link = safeLink(b.link_url);
-    return link
-      ? `<a class="inline-banner" href="${escAttr(link)}">${img}</a>`
-      : `<div class="inline-banner">${img}</div>`;
-  }).join('');
+function categoryBannerHtml(cat){
+  const b = CATEGORY_BANNERS[cat];
+  if (!b || !b.image_url) return '';
+  const attrs = `alt="${escAttr(b.title || 'Zupazupazuu banner')}" loading="lazy" width="2600" height="1000"${focusStyle(b)}`;
+  const desktop = escAttr(assetUrl(b.image_url));
+  const img = b.image_mobile_url
+    ? `<picture><source media="(max-width:520px)" srcset="${escAttr(assetUrl(b.image_mobile_url))}"><img src="${desktop}" ${attrs}></picture>`
+    : `<img src="${desktop}" ${attrs}>`;
+  const link = safeLink(b.link_url);
+  return link
+    ? `<a class="inline-banner" href="${escAttr(link)}">${img}</a>`
+    : `<div class="inline-banner">${img}</div>`;
 }
 
 function updateBannerUi(){
