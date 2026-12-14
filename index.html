@@ -261,10 +261,10 @@
     position:fixed;top:0;right:0;height:100%;width:min(400px,100%);
     background:var(--bg);z-index:70;
     display:flex;flex-direction:column;
-    transform:translateX(100%);transition:transform .4s cubic-bezier(.22,.61,.36,1);
-    box-shadow:-8px 0 30px rgba(0,0,0,0.1);
+    transform:translateX(100%);transition:transform .4s cubic-bezier(.22,.61,.36,1), box-shadow .4s ease;
+    box-shadow:none;
   }
-  .drawer.open{transform:translateX(0);}
+  .drawer.open{transform:translateX(0);box-shadow:-8px 0 30px rgba(0,0,0,0.1);}
   .drawer-head{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line);}
   .drawer-head h3{font-family:'Fraunces',serif;font-size:1.1rem;}
   .drawer-close{font-size:1.3rem;line-height:1;color:var(--ink-soft);}
@@ -380,15 +380,18 @@
   .confirm-view .order-id{font-family:'Fraunces',serif;font-size:0.96rem;margin-bottom:24px;}
 
   /* ---------- Banner slider (diatur dari Panel Toko) ---------- */
-  .banner-wrap{position:relative;max-width:1440px;margin:0 auto;}
+  /* Banner lebar penuh layar (tanpa margin kiri-kanan), format panjang 2.6:1 di desktop (gambar 2600×1000 px).
+     Di HP pakai gambar versi HP 2:1 (1200×600 px) supaya tulisan tetap terbaca. */
+  :root{--banner-ratio:2.6/1;}
+  .banner-wrap{position:relative;width:100%;margin:0;}
   .banner-wrap[hidden]{display:none;}
   .banner-track{
     display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
     scrollbar-width:none;-webkit-overflow-scrolling:touch;
   }
   .banner-track::-webkit-scrollbar{display:none;}
-  .banner-slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:2/1;background:#fff;display:block;overflow:hidden;}
-  .banner-slide img{width:100%;height:100%;object-fit:cover;}
+  .banner-slide{flex:0 0 100%;scroll-snap-align:start;aspect-ratio:var(--banner-ratio);background:#fff;display:block;overflow:hidden;}
+  .banner-slide img,.banner-slide picture{width:100%;height:100%;object-fit:cover;display:block;}
   .banner-controls{
     position:absolute;right:24px;bottom:22px;
     display:flex;align-items:center;gap:6px;
@@ -401,8 +404,9 @@
   .banner-progress{position:absolute;left:0;right:0;bottom:0;height:2px;background:transparent;}
   .banner-progress span{display:block;height:100%;width:0;background:var(--ink);opacity:0.55;}
   .banner-progress span.run{width:100%;transition:width linear;}
-  .inline-banner{display:block;aspect-ratio:2/1;overflow:hidden;background:#fff;}
-  .inline-banner img{width:100%;height:100%;object-fit:cover;}
+  .inline-banner{display:block;aspect-ratio:var(--banner-ratio);overflow:hidden;background:#fff;
+    width:100vw;margin-left:calc(50% - 50vw);}
+  .inline-banner img,.inline-banner picture{width:100%;height:100%;object-fit:cover;display:block;}
   .banner-wrap.single .banner-controls,.banner-wrap.single .banner-progress{display:none;}
 
   @media (max-width:880px){
@@ -411,6 +415,7 @@
     .search-wrap{width:140px;}
   }
   @media (max-width:520px){
+    :root{--banner-ratio:2/1;}
     .banner-controls{position:static;width:max-content;margin:8px auto 0;background:transparent;border-color:transparent;backdrop-filter:none;}
     .banner-progress{bottom:auto;top:calc(100vw / 2 - 2px);}
     .banner-nav{width:32px;height:32px;font-size:1.1rem;}
@@ -1505,19 +1510,19 @@ document.getElementById('langID').addEventListener('click', () => applyLanguage(
 const MAX_BANNERS = 10;
 const BANNER_INTERVAL_MS = 5000;
 const FALLBACK_BANNERS = [
-  { image_url: 'banners/banner-1.jpg',  link_url: '#shop',               title: 'Pakai, Afirmasi, Action — jelajahi koleksi' },
-  { image_url: 'banners/banner-2.jpg',  link_url: '#koleksi=Kalung',     title: 'Kalung — liontin kristal untuk setiap gaya' },
-  { image_url: 'banners/banner-3.jpg',  link_url: '#koleksi=Gelang',     title: 'Gelang kristal untuk dipakai setiap hari' },
-  { image_url: 'banners/banner-4.jpg',  link_url: '#koleksi=Cincin',     title: 'Cincin — detail kecil yang paling diperhatikan' },
-  { image_url: 'banners/banner-5.jpg',  link_url: '#koleksi=Anting',     title: 'Anting — kilau lembut di setiap gerakan' },
-  { image_url: 'banners/banner-6.jpg',  link_url: '#koleksi=Charm',      title: 'Charm — mix & match, ceritakan dirimu' },
-  { image_url: 'banners/banner-7.jpg',  link_url: '#koleksi=Pelengkap',  title: 'Pelengkap — untuk merawat & menyimpan perhiasanmu' },
-  { image_url: 'banners/banner-8.jpg',  link_url: '',                    title: 'Kenali kristalmu' },
-  { image_url: 'banners/banner-10.jpg', link_url: '',                    title: 'Belanja di website, lebih hemat biaya admin sampai 15%' },
+  { image_url: 'banners/wide/banner-1.jpg', image_mobile_url: 'banners/banner-1.jpg',  link_url: '#shop',               title: 'Pakai, Afirmasi, Action — jelajahi koleksi' },
+  { image_url: 'banners/wide/banner-2.jpg', image_mobile_url: 'banners/banner-2.jpg',  link_url: '#koleksi=Kalung',     title: 'Kalung — liontin kristal untuk setiap gaya' },
+  { image_url: 'banners/wide/banner-3.jpg', image_mobile_url: 'banners/banner-3.jpg',  link_url: '#koleksi=Gelang',     title: 'Gelang kristal untuk dipakai setiap hari' },
+  { image_url: 'banners/wide/banner-4.jpg', image_mobile_url: 'banners/banner-4.jpg',  link_url: '#koleksi=Cincin',     title: 'Cincin — detail kecil yang paling diperhatikan' },
+  { image_url: 'banners/wide/banner-5.jpg', image_mobile_url: 'banners/banner-5.jpg',  link_url: '#koleksi=Anting',     title: 'Anting — kilau lembut di setiap gerakan' },
+  { image_url: 'banners/wide/banner-6.jpg', image_mobile_url: 'banners/banner-6.jpg',  link_url: '#koleksi=Charm',      title: 'Charm — mix & match, ceritakan dirimu' },
+  { image_url: 'banners/wide/banner-7.jpg', image_mobile_url: 'banners/banner-7.jpg',  link_url: '#koleksi=Pelengkap',  title: 'Pelengkap — untuk merawat & menyimpan perhiasanmu' },
+  { image_url: 'banners/wide/banner-8.jpg', image_mobile_url: 'banners/banner-8.jpg',  link_url: '',                    title: 'Kenali kristalmu' },
+  { image_url: 'banners/wide/banner-10.jpg', image_mobile_url: 'banners/banner-10.jpg', link_url: '',                    title: 'Belanja di website, lebih hemat biaya admin sampai 15%' },
 ];
 // Banner SELIPAN: di SETIAP jeda antar section koleksi muncul satu banner,
-// bergiliran dari daftar di bawah (urutan = urutan tampil; kalau koleksinya
-// lebih banyak dari banner, daftar diulang dari awal).
+// bergiliran dari daftar di bawah (urutan = urutan tampil). Tiap banner hanya
+// tampil SEKALI: kalau koleksinya lebih banyak dari banner, jeda sisanya tanpa banner.
 // Dari backend: banner dengan placement "inline" masuk ke daftar giliran ini;
 // placement "after:<nama koleksi>" memaksa banner itu tampil di bawah koleksi tersebut.
 // Kalau backend tidak punya banner inline, banner slider atas yang dipakai bergiliran.
@@ -1535,6 +1540,12 @@ function assetUrl(u){
   if (!u) return null;
   if (/^https?:\/\//i.test(u)) return u;
   return u.startsWith('/') ? API_BASE + u : u; // path relatif = file di repo frontend
+}
+// focus_y (0–100): bagian vertikal gambar yang dijaga saat banner dipotong jadi format panjang.
+// 50 = tengah (default), angka kecil = jaga bagian atas.
+function focusStyle(b){
+  const y = Number(b && b.focus_y);
+  return Number.isFinite(y) ? ` style="object-position:50% ${Math.max(0, Math.min(100, y))}%"` : '';
 }
 function escAttr(str){
   return String(str == null ? '' : str)
@@ -1564,7 +1575,7 @@ async function loadBanners(){
   if (inline.length) INLINE_BANNERS = inline;
   else if (list.length) INLINE_BANNERS = BANNERS;
   else INLINE_BANNERS = FALLBACK_INLINE_BANNERS
-    .map(name => FALLBACK_BANNERS.find(b => b.image_url.endsWith(name + '.jpg'))).filter(Boolean);
+    .map(name => FALLBACK_BANNERS.find(b => b.image_url.endsWith('/' + name + '.jpg'))).filter(Boolean);
   renderBanners();
   if (!productsLoading) renderProducts();
 }
@@ -1580,7 +1591,7 @@ function renderBanners(){
     const alt = escAttr(b.title || `Zupazupazuu banner ${i + 1}`);
     const desktop = escAttr(assetUrl(b.image_url));
     const mobile = b.image_mobile_url ? escAttr(assetUrl(b.image_mobile_url)) : null;
-    const attrs = `alt="${alt}" loading="${i === 0 ? 'eager' : 'lazy'}" width="1200" height="600"`;
+    const attrs = `alt="${alt}" loading="${i === 0 ? 'eager' : 'lazy'}" width="2600" height="1000"${focusStyle(b)}`;
     const img = mobile
       ? `<picture><source media="(max-width:520px)" srcset="${mobile}"><img src="${desktop}" ${attrs}></picture>`
       : `<img src="${desktop}" ${attrs}>`;
@@ -1630,9 +1641,13 @@ function inlineBannerHtml(collectionName, sectionIndex, isLastSection){
   if (isLastSection) return '';
   const key = String(collectionName || '').trim().toLowerCase();
   let picks = PINNED_BANNERS.filter(b => b.image_url && b.after === key);
-  if (!picks.length && INLINE_BANNERS.length) picks = [INLINE_BANNERS[sectionIndex % INLINE_BANNERS.length]];
+  if (!picks.length && sectionIndex < INLINE_BANNERS.length) picks = [INLINE_BANNERS[sectionIndex]];
   return picks.map(b => {
-    const img = `<img src="${escAttr(assetUrl(b.image_url))}" alt="${escAttr(b.title || 'Zupazupazuu banner')}" loading="lazy" width="1200" height="600">`;
+    const attrs = `alt="${escAttr(b.title || 'Zupazupazuu banner')}" loading="lazy" width="2600" height="1000"${focusStyle(b)}`;
+    const desktop = escAttr(assetUrl(b.image_url));
+    const img = b.image_mobile_url
+      ? `<picture><source media="(max-width:520px)" srcset="${escAttr(assetUrl(b.image_mobile_url))}"><img src="${desktop}" ${attrs}></picture>`
+      : `<img src="${desktop}" ${attrs}>`;
     const link = safeLink(b.link_url);
     return link
       ? `<a class="inline-banner" href="${escAttr(link)}">${img}</a>`
