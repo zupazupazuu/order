@@ -1126,6 +1126,8 @@ function mapBackendProduct(p){
     // Foto cover khusus (bisa diupload terpisah dari foto varian ini sendiri lewat Panel Toko).
     coverPhoto: p.cover_photo_url ? (API_BASE + p.cover_photo_url) : null,
     collection: (p.collection || '').trim(),
+    // Status dari Panel Toko; kalau backend belum mengirimnya, dibaca dari kode 30D di nama.
+    isPO: p.stock_type ? p.stock_type === 'po30' : isPreorderName(p.name),
     category: (CATEGORIES.includes(String(p.category || '').trim().toLowerCase())
       ? String(p.category).trim().toLowerCase()
       : guessCategory(`${p.collection || ''} ${p.collection_detail || ''} ${p.name || ''}`)),
@@ -1175,6 +1177,7 @@ function buildProductGroups(){
       price: minPrice,
       priceVaries: minPrice !== maxPrice,
       soldOut: allSoldOut,
+      isPO: variants.every(v => v.isPO),
       variants,
     };
   });
@@ -1366,13 +1369,13 @@ function pname(p){ return p.name[currentLang]; }
 function pmat(p){ return p.mat[currentLang]; }
 
 // Kode "30D" di nama produk (mis. "TS925 - 30D - Amethyst ...") = pre-order 30 hari.
-// Label PO muncul otomatis dari nama, jadi admin cukup menulis/menghapus kode 30D di Panel Toko.
+// Hanya cadangan: status utamanya dari ceklis PO 30D / ready stock di Panel Toko.
 function isPreorderName(name){ return /(^|[^a-z0-9])30D(?![a-z0-9])/i.test(name || ''); }
-function poBadge(p){ return isPreorderName(p.name.id) ? `<span class="po-badge">${t('po.badge')}</span>` : ''; }
+function poBadge(p){ return p.isPO ? `<span class="po-badge">${t('po.badge')}</span>` : ''; }
 function cartHasPreorder(){
   return Object.keys(cart).some(key => {
     const p = PRODUCTS.find(p => p.id === parseCartKey(key).id);
-    return !!p && isPreorderName(p.name.id);
+    return !!p && p.isPO;
   });
 }
 
@@ -1688,7 +1691,7 @@ function renderSizeModalOptions(group){
       : fallbackIcon;
     return `<button type="button" class="size-opt-btn${v.id === modalSelectedVariantId ? ' active' : ''}${soldOut ? ' sold-out' : ''}" data-id="${v.id}" ${soldOut ? 'disabled' : ''}>
       <div class="size-opt-thumb">${thumb}</div>
-      <span class="size-opt-label">${escapeHtmlText(label)}${soldOut ? ' · ' + t('prod.soldOut') : ''}</span>
+      <span class="size-opt-label">${escapeHtmlText(label)}${v.isPO && !group.isPO ? ' · ' + t('po.badge') : ''}${soldOut ? ' · ' + t('prod.soldOut') : ''}</span>
     </button>`;
   }).join('');
 
@@ -1945,7 +1948,7 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
   const cartEntries = Object.entries(cart).map(([key, qty]) => {
     const { id } = parseCartKey(key);
     const p = PRODUCTS.find(p => p.id === id);
-    return p ? { id, qty, name: p.name.en, price: p.price } : null;
+    return p ? { id, qty, name: p.name.en, price: p.price, isPO: p.isPO } : null;
   }).filter(Boolean);
 
   const customer = {
@@ -1985,7 +1988,7 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
     customer.postal_code
   ].filter(Boolean).join('\n');
 
-  const itemLines = cartEntries.map(it => `- ${it.name} x${it.qty} (${fmt(it.price)})${isPreorderName(it.name) ? ' [PO 30 hari]' : ''}`).join('\n');
+  const itemLines = cartEntries.map(it => `- ${it.name} x${it.qty} (${fmt(it.price)})${it.isPO ? ' [PO 30 hari]' : ''}`).join('\n');
 
   const SHOP_WHATSAPP_NUMBER = '6285954893440';
   const waMessage =
