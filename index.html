@@ -1379,6 +1379,15 @@ function pmat(p){ return p.mat[currentLang]; }
 function isPreorderName(name){ return /(^|[^a-z0-9])30D(?![a-z0-9])/i.test(name || ''); }
 function poDate(d){ return new Date(d + 'T00:00:00Z').toLocaleDateString(currentLang === 'id' ? 'id-ID' : 'en-GB', { day:'numeric', month:'short', year:'numeric', timeZone:'UTC' }); }
 function poBadge(p){ return p.isPO ? `<span class="po-badge">${t('po.badge')}${p.poCloseDate ? ` · <span style="white-space:nowrap">${t('po.until')} ${poDate(p.poCloseDate)}</span>` : ''}</span>` : ''; }
+// Estimasi sampai produk PO 30D: 15-30 hari dari tanggal pemesanan (WIB). Hanya untuk teks WhatsApp ke admin.
+function poEtaText(){
+  const HARI = ['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  const BULAN = ['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+  const now = Date.now() + 7 * 3600 * 1000;
+  const tgl = (n) => { const d = new Date(now + n * 86400000); return `${HARI[d.getUTCDay()]}, ${d.getUTCDate()} ${BULAN[d.getUTCMonth()]} ${d.getUTCFullYear()}`; };
+  return `Tanggal pesan: ${tgl(0)}\nEstimasi sampai produk PO 30D (15-30 hari dari tanggal pesan):\n*${tgl(15)} s/d ${tgl(30)}*`;
+}
+
 function cartHasPreorder(){
   return Object.keys(cart).some(key => {
     const p = PRODUCTS.find(p => p.id === parseCartKey(key).id);
@@ -2025,7 +2034,7 @@ Produk:
 ${itemLines}
 
 Total: ${fmt(subtotal)}
-(Ongkos kirim JNT ditanggung & dibayar oleh pembeli secara terpisah)
+(Ongkos kirim JNT ditanggung & dibayar oleh pembeli secara terpisah)${cartEntries.some(it => it.isPO) ? '\n\n' + poEtaText() : ''}
 
 Silahkan transfer ke rekening BCA 5776322641 a/n CV sukses mandiri zupa`;
 
