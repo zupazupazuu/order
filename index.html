@@ -371,6 +371,11 @@
   .prod-info > div:first-child{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
   .prod-price{flex:0 0 auto;}
   .prod-info h3{font-family:'Fraunces',serif;font-weight:500;font-size:1rem;line-height:1.25;margin-bottom:3px;min-height:calc(1.25em * 2);}
+  .po-badge{display:inline-block;font-family:'Jost',sans-serif;font-weight:400;font-size:0.7rem;line-height:1.3;letter-spacing:0.04em;color:var(--ink);background:var(--bg-soft);border:1px solid var(--ink-soft);padding:3px 8px;white-space:nowrap;}
+  .prod-media .po-badge{position:absolute;top:8px;left:8px;z-index:2;background:var(--bg);}
+  .cart-item-info .po-badge, .size-modal-name .po-badge{margin:4px 0 6px;}
+  .size-modal-name .po-badge{display:table;margin-bottom:0;}
+  .po-note{font-size:0.8rem;line-height:1.5;color:var(--ink-soft);background:var(--bg-soft);border:1px solid var(--line);padding:10px 12px;margin-bottom:14px;}
   .prod-info .mat{font-size:0.75rem;color:var(--stone);line-height:1.35;min-height:calc(1.35em * 2);}
   .prod-price{font-family:'Fraunces',serif;font-size:0.96rem;text-align:right;}
   .prod-price .price-usd{display:block;font-family:'Jost',sans-serif;font-size:0.72rem;color:var(--stone);margin-top:2px;}
@@ -834,6 +839,7 @@
   </div>
   <div class="drawer-body" id="drawerBody"></div>
   <div class="drawer-foot">
+    <p class="po-note" id="cartPoNote" hidden></p>
     <div class="subtotal-row"><span data-i18n="cart.subtotal">Subtotal</span><span id="subtotalAmt">$0</span></div>
     <button class="checkout-btn" id="checkoutBtn" disabled data-i18n="cart.checkout">Checkout</button>
   </div>
@@ -959,6 +965,8 @@ const I18N = {
     'prod.addToCart': 'buy',
     'prod.added': 'added ✓',
     'prod.soldOut': 'sold out',
+    'po.badge': '30-day pre-order',
+    'po.note': 'Your order includes 30-day pre-order items. These are not ready stock.',
     'prod.startingFrom': 'from',
     'prod.size': 'Size',
     'search.placeholder': 'Search products...',
@@ -1016,6 +1024,8 @@ const I18N = {
     'prod.addToCart': 'beli',
     'prod.added': 'ditambahkan ✓',
     'prod.soldOut': 'habis',
+    'po.badge': 'PO 30 hari',
+    'po.note': 'Ada produk PO 30 hari di pesananmu. Produk ini bukan ready stock.',
     'prod.startingFrom': 'mulai',
     'prod.size': 'Ukuran',
     'search.placeholder': 'cari yang kamu mau disini',
@@ -1355,6 +1365,17 @@ function fmtDual(n){
 function pname(p){ return p.name[currentLang]; }
 function pmat(p){ return p.mat[currentLang]; }
 
+// Kode "30D" di nama produk (mis. "TS925 - 30D - Amethyst ...") = pre-order 30 hari.
+// Label PO muncul otomatis dari nama, jadi admin cukup menulis/menghapus kode 30D di Panel Toko.
+function isPreorderName(name){ return /(^|[^a-z0-9])30D(?![a-z0-9])/i.test(name || ''); }
+function poBadge(p){ return isPreorderName(p.name.id) ? `<span class="po-badge">${t('po.badge')}</span>` : ''; }
+function cartHasPreorder(){
+  return Object.keys(cart).some(key => {
+    const p = PRODUCTS.find(p => p.id === parseCartKey(key).id);
+    return !!p && isPreorderName(p.name.id);
+  });
+}
+
 function buildProductCardHtml(p){
   const soldOut = p.soldOut;
   const fallbackIcon = ICONS[p.icon || 'bracelet'];
@@ -1371,6 +1392,7 @@ function buildProductCardHtml(p){
     <div class="prod-card">
       <div class="prod-media${soldOut ? ' is-sold-out' : ''}">
         ${media}
+        ${poBadge(p)}
         ${btn}
       </div>
       <div class="prod-info">
@@ -1637,7 +1659,7 @@ function openSizeModal(groupKey){
   const firstAvailable = group.variants.find(v => v.stock > 0) || group.variants[0];
   modalSelectedVariantId = firstAvailable.id;
 
-  document.getElementById('sizeModalName').textContent = pname(group);
+  document.getElementById('sizeModalName').innerHTML = escapeHtmlText(pname(group)) + poBadge(group);
   const thumb = document.getElementById('sizeModalThumb');
   const fallbackIcon = ICONS[group.icon || 'bracelet'];
   thumb.innerHTML = group.photo
@@ -1743,6 +1765,7 @@ function renderCart(){
           <div class="thumb">${p.photo ? `<img src="${p.photo}" style="width:100%;height:100%;object-fit:cover">` : ICONS[p.icon || 'bracelet']}</div>
           <div class="cart-item-info">
             <h4>${pname(p)}</h4>
+            ${poBadge(p)}
             <div class="mat">${pmat(p)}</div>
             <div class="qty-row">
               <button data-act="dec" data-key="${key}" aria-label="${t('cart.decrease')}">−</button>
@@ -1768,6 +1791,9 @@ function renderCart(){
 
   const subtotal = cartSubtotal();
   document.getElementById('subtotalAmt').textContent = fmt(subtotal);
+  const poNote = document.getElementById('cartPoNote');
+  poNote.hidden = !cartHasPreorder();
+  poNote.textContent = t('po.note');
   document.getElementById('checkoutBtn').disabled = subtotal === 0;
 }
 
@@ -1806,6 +1832,7 @@ function buildSummary(){
   document.getElementById('modalSummary').innerHTML = `
     ${rows}
     <div class="row total"><span>${t('checkout.total')}</span><span>${fmt(subtotal)}</span></div>
+    ${cartHasPreorder() ? `<p class="po-note" style="margin:12px 0 0;">${t('po.note')}</p>` : ''}
     <p class="shipping-note">${t('checkout.shippingNote')}</p>
   `;
 }
@@ -1958,7 +1985,7 @@ document.getElementById('checkoutForm').addEventListener('submit', async (e) => 
     customer.postal_code
   ].filter(Boolean).join('\n');
 
-  const itemLines = cartEntries.map(it => `- ${it.name} x${it.qty} (${fmt(it.price)})`).join('\n');
+  const itemLines = cartEntries.map(it => `- ${it.name} x${it.qty} (${fmt(it.price)})${isPreorderName(it.name) ? ' [PO 30 hari]' : ''}`).join('\n');
 
   const SHOP_WHATSAPP_NUMBER = '6285954893440';
   const waMessage =
